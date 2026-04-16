@@ -1,0 +1,17 @@
+# Ambiente Virtual (Cresce muito e não deve ir para o Git)
+.venv/
+venv/
+env/
+PYTHON_ENV/
+
+# Arquivos de Sistema e IDE
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# Segurança e Dados Locais
+.env
+
+# Logs de erro
+*.log
