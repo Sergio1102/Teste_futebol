@@ -172,18 +172,27 @@ class MotorHibridoPro:
 
     def executar(self):
         try:
-            # 1. Audita o que passou
+            # 1. Audita o que passou (atualiza resultados reais no banco)
             self.auditar_rodadas_passadas()
             
-            # 2. Puxa as métricas
+            # 2. Puxa as métricas (2025 + 2026)
             f_25 = self.extrair_forca_2025_segundo_turno()
             f_26, media_liga_26 = self.extrair_forca_2026_sqlite()
             
-            # 3. Mescla
+            # 3. Mescla as forças
             f_final = self.mesclar_forcas(f_25, f_26)
             
-            # 4. Prevê e salva a próxima rodada (Assumindo que a 11 já foi inserida pelo carga_historica)
-            self.gerar_rodada(12, f_final, media_liga_26)
+            # --- AJUSTE AQUI: LÓGICA DE PRÓXIMA RODADA ---
+            cursor = self.db.conn.cursor()
+            # Busca a maior rodada que já tem previsão no banco
+            cursor.execute("SELECT MAX(rodada) FROM previsoes WHERE prob_vitoria_m IS NOT NULL")
+            ultima_rodada_prevista = cursor.fetchone()[0]
+            
+            # Se não houver previsões ainda, começamos da 12 (conforme seu histórico)
+            proxima_rodada = (ultima_rodada_prevista + 1) if ultima_rodada_prevista else 12
+            
+            # 4. Gera a rodada calculada dinamicamente
+            self.gerar_rodada(proxima_rodada, f_final, media_liga_26)
             
         except Exception as e:
             print(f"[ERRO FATAL] {e}")

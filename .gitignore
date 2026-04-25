@@ -2,6 +2,7 @@
 .venv/
 venv/
 env/
+virtual/
 PYTHON_ENV/
 
 # Arquivos de Sistema e IDE
